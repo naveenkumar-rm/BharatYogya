@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
 import { HashRouter, Link, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, BarChart3, BriefcaseBusiness, Building2, CheckCircle2, Clock3, ExternalLink, Landmark, Menu, Moon, Search, Sun, X } from 'lucide-react'
 import { jobs, languages, states } from './data'
 import { evaluateEligibility } from './eligibility'
+import { supabase } from './supabase'
 import type { CandidateProfile, EligibilityStatus, JobPosting } from './types'
 import './App.css'
 
@@ -44,7 +46,7 @@ function Header() {
     i18n.changeLanguage(code)
     localStorage.setItem('bharatyogya-language', code)
   }
-  const nav = [['/', t('nav.home')], ['/eligibility', t('nav.eligibility')], ['/central', t('nav.central')], ['/states', t('nav.state')], ['/psu', t('nav.psu')], ['/latest', t('nav.latest')]]
+  const nav = [['/', t('nav.home')], ['/eligibility', t('nav.eligibility')], ['/central', t('nav.central')], ['/states', t('nav.state')], ['/psu', t('nav.psu')], ['/latest', t('nav.latest')], ['/exams', t('nav.exams')], ['/compare', t('nav.compare')]]
   return (
     <header className="topbar">
       <Link className="brand" to="/" aria-label="BharatYogya home"><span className="brand-mark"><Landmark size={22} /></span><span><strong>BharatYogya</strong><small>Discover. Apply. Achieve.</small></span></Link>
@@ -181,9 +183,110 @@ function JobDetails() {
   )
 }
 
+function StateDirectory() {
+  return (
+    <main className="inner-page">
+      <div className="page-heading"><span className="eyebrow">36 jurisdictions</span><h1>Browse by state or Union Territory</h1><p>Recruitment authority coverage across every State and Union Territory.</p></div>
+      <div className="browse-grid">
+        {states.map((state) => (
+          <Link to="/latest" className="browse-card" key={state}>
+            <Landmark size={22} /><h3>{state}</h3><p>State recruitment, PSC, police, health and department opportunities</p><ArrowRight size={16} />
+          </Link>
+        ))}
+      </div>
+    </main>
+  )
+}
+
+function ExamDirectory() {
+  const exams = [...new Set(jobs.map((job) => job.exam))]
+  return (
+    <main className="inner-page">
+      <div className="page-heading"><span className="eyebrow">Examination directory</span><h1>Recurring recruitments</h1><p>Confirm current notifications and eligibility with the recruiting authority.</p></div>
+      <div className="browse-grid">
+        {exams.map((exam) => <Link to="/latest" className="browse-card" key={exam}><BriefcaseBusiness size={22} /><h3>{exam}</h3><p>Recurring examination and recruitment directory entry</p><ArrowRight size={16} /></Link>)}
+      </div>
+    </main>
+  )
+}
+
+function CompareJobs() {
+  const [first, setFirst] = useState(jobs[0]?.id || '')
+  const [second, setSecond] = useState(jobs[1]?.id || '')
+  const a = jobs.find((job) => job.id === first)
+  const b = jobs.find((job) => job.id === second)
+  const rows = [
+    ['Organisation', a?.organisation, b?.organisation],
+    ['Jurisdiction', a?.jurisdiction, b?.jurisdiction],
+    ['Age range', a ? `${a.minimumAge}-${a.maximumAge}` : '', b ? `${b.minimumAge}-${b.maximumAge}` : ''],
+    ['Qualification', a?.qualification.join(', '), b?.qualification.join(', ')],
+    ['Closing date', a?.closingDate, b?.closingDate],
+    ['Salary', a?.salary, b?.salary],
+  ]
+  return (
+    <main className="inner-page">
+      <div className="page-heading"><span className="eyebrow">Job comparison</span><h1>Compare recruitment criteria</h1></div>
+      <div className="filters">
+        <select value={first} onChange={(event) => setFirst(event.target.value)}>{jobs.map((job) => <option value={job.id} key={job.id}>{job.title}</option>)}</select>
+        <select value={second} onChange={(event) => setSecond(event.target.value)}>{jobs.map((job) => <option value={job.id} key={job.id}>{job.title}</option>)}</select>
+      </div>
+      <div className="detail-card"><div className="detail-grid">{rows.map(([label, left, right]) => <div key={label}><span>{label}</span><strong>{left || 'Not announced'} / {right || 'Not announced'}</strong></div>)}</div></div>
+    </main>
+  )
+}
+
+function AdminPage() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [message, setMessage] = useState('')
+  const [signedIn, setSignedIn] = useState(false)
+
+  useEffect(() => {
+    if (!supabase) return
+    supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)))
+  }, [])
+
+  const signIn = async (event: FormEvent) => {
+    event.preventDefault()
+    if (!supabase) {
+      setMessage('Supabase is not configured.')
+      return
+    }
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) setMessage(error.message)
+    else setSignedIn(true)
+  }
+
+  return (
+    <main className="inner-page">
+      <div className="page-heading"><span className="eyebrow">Restricted</span><h1>Administrator portal</h1></div>
+      {signedIn ? (
+        <div className="detail-card"><h2>Administrator tools</h2><p>Review notifications, approve source imports, manage listings and audit changes using Supabase Auth and Row Level Security.</p></div>
+      ) : (
+        <form className="checker-form" onSubmit={signIn}>
+          <fieldset><legend>Sign in</legend><label>Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label><label>Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label></fieldset>
+          {message && <p>{message}</p>}<div className="form-actions"><button className="button" type="submit">Sign in</button></div>
+        </form>
+      )}
+    </main>
+  )
+}
+
+function InformationPage({ title }: { title: string }) {
+  return (
+    <main className="inner-page">
+      <div className="detail-card"><span className="eyebrow">BharatYogya</span><h1>{title}</h1>
+        {title === 'About Us' && <p>BharatYogya is an independent, free platform that helps users understand recruitment eligibility. It does not represent or endorse any government authority.</p>}
+        {title === 'Privacy Policy' && <p>Eligibility inputs are processed locally when possible. The platform does not require Aadhaar numbers or identity documents. Supabase analytics may use privacy-safe aggregate event records only after configuration.</p>}
+        {title === 'Terms of Service' && <p>Eligibility results are indicative, not guarantees of employment or medical clearance. Users must verify every official notification and application deadline.</p>}
+      </div>
+    </main>
+  )
+}
+
 function Footer() {
   return (
-    <footer><div className="footer-main"><div><div className="brand footer-brand"><span className="brand-mark"><Landmark size={22} /></span><span><strong>BharatYogya</strong><small>Discover Your Eligibility. Build Your Future.</small></span></div></div><div><h3>Platform</h3><Link to="/eligibility">Check eligibility</Link><Link to="/latest">Latest jobs</Link><Link to="/central">Central jobs</Link></div><div><h3>Information</h3><a href="#privacy">Privacy policy</a><a href="#terms">Terms of service</a><a href="#accessibility">Accessibility</a></div><div><h3>Traffic</h3><span>Views: Temporarily unavailable</span><span>Visits: Temporarily unavailable</span><span>Eligibility checks: 0</span></div></div><p className="disclaimer">BharatYogya is an independent informational platform and is not affiliated with the Government of India, any State Government, or any recruiting authority. Eligibility results are indicative and based on available recruitment criteria. Users must verify the official recruitment notification before applying.</p><div className="copyright"><span>© {copyrightYear} BharatYogya</span><a href="https://github.com/naveenkumar-rm/BharatYogya" target="_blank" rel="noreferrer">GitHub repository</a></div></footer>
+    <footer><div className="footer-main"><div><div className="brand footer-brand"><span className="brand-mark"><Landmark size={22} /></span><span><strong>BharatYogya</strong><small>Discover Your Eligibility. Build Your Future.</small></span></div></div><div><h3>Platform</h3><Link to="/eligibility">Check eligibility</Link><Link to="/latest">Latest jobs</Link><Link to="/central">Central jobs</Link><Link to="/exams">Exam directory</Link></div><div><h3>Information</h3><Link to="/about">About us</Link><Link to="/privacy">Privacy policy</Link><Link to="/terms">Terms of service</Link><Link to="/admin">Administrator portal</Link></div><div><h3>Traffic</h3><span>Views: Temporarily unavailable</span><span>Visits: Temporarily unavailable</span><span>Eligibility checks: 0</span></div></div><p className="disclaimer">BharatYogya is an independent informational platform and is not affiliated with the Government of India, any State Government, or any recruiting authority. Eligibility results are indicative and based on available recruitment criteria. Users must verify the official recruitment notification before applying.</p><div className="copyright"><span>© {copyrightYear} BharatYogya</span><a href="https://github.com/naveenkumar-rm/BharatYogya" target="_blank" rel="noreferrer">GitHub repository</a></div></footer>
   )
 }
 
@@ -201,6 +304,13 @@ function AppShell() {
         <Route path="/states" element={<JobDirectory jurisdiction="State" />} />
         <Route path="/psu" element={<JobDirectory jurisdiction="Public Sector" />} />
         <Route path="/latest" element={<JobDirectory />} />
+        <Route path="/states" element={<StateDirectory />} />
+        <Route path="/exams" element={<ExamDirectory />} />
+        <Route path="/compare" element={<CompareJobs />} />
+        <Route path="/about" element={<InformationPage title="About Us" />} />
+        <Route path="/privacy" element={<InformationPage title="Privacy Policy" />} />
+        <Route path="/terms" element={<InformationPage title="Terms of Service" />} />
+        <Route path="/admin" element={<AdminPage />} />
         <Route path="/jobs/:id" element={<JobDetails />} />
       </Routes>
       <Footer />

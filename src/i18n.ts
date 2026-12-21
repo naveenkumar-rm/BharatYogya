@@ -15,8 +15,12 @@ const hi = {
   common: { search: 'नौकरी खोजें', viewDetails: 'विवरण देखें', officialNotification: 'आधिकारिक सूचना', application: 'आधिकारिक आवेदन', all: 'सभी', open: 'खुली', upcoming: 'आगामी', closed: 'बंद' },
 }
 
+const remainingCodes = ['ta', 'te', 'kn', 'ml', 'bn', 'mr', 'gu', 'pa', 'or', 'as', 'ur', 'sa', 'ne', 'kok', 'mai', 'mni', 'brx', 'doi', 'ks', 'sat', 'sd', 'bho', 'raj', 'mag', 'hne', 'tcy', 'bgc', 'mwr']
+const resources: Record<string, { translation: typeof en }> = { en: { translation: en }, hi: { translation: hi } }
+for (const code of remainingCodes) resources[code] = { translation: en }
+
 i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, hi: { translation: hi } },
+  resources,
   lng: localStorage.getItem('bharatyogya-language') || 'en',
   fallbackLng: 'en',
   interpolation: { escapeValue: false },

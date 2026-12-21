@@ -1,0 +1,16 @@
+{
+  "name": "BharatYogya",
+  "short_name": "BharatYogya",
+  "description": "Discover government job eligibility across India.",
+  "start_url": "/BharatYogya/",
+  "display": "standalone",
+  "background_color": "#f7f9fc",
+  "theme_color": "#102a43",
+  "icons": [
+    {
+      "src": "/BharatYogya/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
