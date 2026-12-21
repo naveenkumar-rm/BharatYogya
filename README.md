@@ -28,3 +28,15 @@ Copy `.env.example` to `.env` and set only public `VITE_SUPABASE_URL` and `VITE_
 ## Verification and limitations
 
 Seeded recruitments demonstrate the platform and clearly mark criteria that are not fully verified. Production data must be checked against official notifications. Supabase counters and administration require secure schema policies and credentials. Automated ingestion is intentionally review-only until allowlisted official sources are implemented.
+
+## Search Console
+
+1. In Google Search Console, add the URL-prefix property `https://naveenkumar-rm.github.io/BharatYogya/`.
+2. Add the repository-owned verification meta tag or HTML verification file before requesting verification.
+3. Submit `https://naveenkumar-rm.github.io/BharatYogya/sitemap.xml`.
+4. Inspect canonical public URLs and request indexing after deployment.
+5. Monitor crawl errors, impressions and indexing coverage.
+
+For Bing Webmaster Tools, add the same URL-prefix property, verify ownership, and submit the same sitemap.
+
+No Google or Bing verification token is included because repository ownership has not supplied one.

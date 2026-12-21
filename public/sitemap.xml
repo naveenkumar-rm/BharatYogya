@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://naveenkumar-rm.github.io/BharatYogya/</loc></url>
-  <url><loc>https://naveenkumar-rm.github.io/BharatYogya/#/eligibility</loc></url>
-  <url><loc>https://naveenkumar-rm.github.io/BharatYogya/#/latest</loc></url>
+  <url><loc>https://naveenkumar-rm.github.io/BharatYogya/eligibility/</loc></url>
+  <url><loc>https://naveenkumar-rm.github.io/BharatYogya/central/</loc></url>
+  <url><loc>https://naveenkumar-rm.github.io/BharatYogya/states/</loc></url>
+  <url><loc>https://naveenkumar-rm.github.io/BharatYogya/psu/</loc></url>
+  <url><loc>https://naveenkumar-rm.github.io/BharatYogya/latest/</loc></url>
+  <url><loc>https://naveenkumar-rm.github.io/BharatYogya/exams/</loc></url>
+  <url><loc>https://naveenkumar-rm.github.io/BharatYogya/compare/</loc></url>
+  <url><loc>https://naveenkumar-rm.github.io/BharatYogya/about/</loc></url>
 </urlset>

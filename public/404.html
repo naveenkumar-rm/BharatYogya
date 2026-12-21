@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+  <head><meta charset="utf-8"><title>Redirecting… | BharatYogya</title></head>
+  <body>
+    <script>
+      var base = '/BharatYogya/';
+      var path = window.location.pathname;
+      var suffix = path.startsWith(base) ? path.slice(base.length) : '';
+      var query = window.location.search;
+      window.location.replace(base + '?' + suffix.replace(/^\/|\/$/g, '') + query);
+    </script>
+  </body>
+</html>

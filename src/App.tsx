@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { HashRouter, Link, Route, Routes, useNavigate, useParams } from 'react-router-dom'
+import { BrowserRouter, Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, BarChart3, BriefcaseBusiness, Building2, CheckCircle2, Clock3, ExternalLink, Landmark, Menu, Moon, Search, Sun, X } from 'lucide-react'
-import { jobs, languages, states } from './data'
+import { jobs, states } from './data'
 import { evaluateEligibility } from './eligibility'
+import { applyLanguageDocumentSettings, languageOptions, reviewedLanguages } from './i18n'
 import { supabase } from './supabase'
 import type { CandidateProfile, EligibilityStatus, JobPosting } from './types'
 import './App.css'
@@ -35,7 +36,11 @@ function statusClass(status: EligibilityStatus) { return `status status-${status
 function Header() {
   const { t, i18n } = useTranslation()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [languageFilter, setLanguageFilter] = useState('')
   const [theme, setTheme] = useState<'light' | 'dark'>((localStorage.getItem('theme') as 'light' | 'dark') || 'light')
+  useEffect(() => {
+    applyLanguageDocumentSettings(i18n.resolvedLanguage || 'en')
+  }, [i18n, i18n.resolvedLanguage])
   const toggleTheme = () => {
     const next = theme === 'light' ? 'dark' : 'light'
     setTheme(next)
@@ -45,6 +50,7 @@ function Header() {
   const changeLanguage = (code: string) => {
     i18n.changeLanguage(code)
     localStorage.setItem('bharatyogya-language', code)
+    applyLanguageDocumentSettings(code)
   }
   const nav = [['/', t('nav.home')], ['/eligibility', t('nav.eligibility')], ['/central', t('nav.central')], ['/states', t('nav.state')], ['/psu', t('nav.psu')], ['/latest', t('nav.latest')], ['/exams', t('nav.exams')], ['/compare', t('nav.compare')]]
   return (
@@ -54,7 +60,23 @@ function Header() {
         {nav.map(([to, label]) => <Link key={to} to={to} onClick={() => setMenuOpen(false)}>{label}</Link>)}
       </nav>
       <div className="header-actions">
-        <label className="language-select"><span className="sr-only">Language</span><select value={i18n.resolvedLanguage || 'en'} onChange={(event) => changeLanguage(event.target.value)}>{languages.map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select></label>
+        <label className="language-select"><span className="sr-only">Language</span>
+          <input
+            list="language-options"
+            value={languageFilter || languageOptions.find(([code]) => code === i18n.resolvedLanguage)?.[1] || 'English'}
+            aria-label="Search language"
+            onFocus={() => setLanguageFilter('')}
+            onChange={(event) => {
+              const value = event.target.value
+              setLanguageFilter(value)
+              const match = languageOptions.find(([, native, english]) =>
+                native.toLocaleLowerCase().includes(value.toLocaleLowerCase()) ||
+                english.toLocaleLowerCase().includes(value.toLocaleLowerCase()))
+              if (match && value.length > 1) changeLanguage(match[0])
+            }}
+          />
+          <datalist id="language-options">{languageOptions.map(([code, native, english]) => <option key={code} value={native}>{english}</option>)}</datalist>
+        </label>
         <button className="icon-button" type="button" onClick={toggleTheme} aria-label="Toggle theme">{theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}</button>
         <button className="icon-button menu-button" type="button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
       </div>
@@ -99,9 +121,9 @@ function Home() {
         <div className="hero-panel"><div className="panel-heading"><span>Quick eligibility check</span><BarChart3 size={20} /></div><QuickEligibility /></div>
       </section>
       <section className="stats-strip" aria-label="Platform coverage"><div><strong>36</strong><span>States & Union Territories</span></div><div><strong>6+</strong><span>Recruitment sectors</span></div><div><strong>30</strong><span>Language options</span></div><div><strong>100%</strong><span>Free to use</span></div></section>
-      <section className="section"><div className="section-heading"><div><span className="eyebrow">Latest opportunities</span><h2>Verified recruitment sources</h2></div><Link className="text-link" to="/latest">View all <ArrowRight size={15} /></Link></div><div className="job-grid">{jobs.slice(0, 4).map((job) => <JobCard key={job.id} job={job} />)}</div></section>
-      <section className="browse-section section"><div><span className="eyebrow">Browse opportunities</span><h2>Find jobs your way</h2></div><div className="browse-grid"><Link to="/states" className="browse-card"><Landmark size={22} /><h3>By state</h3><p>Explore 28 states and 8 Union Territories</p><ArrowRight size={16} /></Link><Link to="/eligibility" className="browse-card"><BriefcaseBusiness size={22} /><h3>By qualification</h3><p>10th to doctorate pathways</p><ArrowRight size={16} /></Link><Link to="/latest" className="browse-card"><Building2 size={22} /><h3>By department</h3><p>Administrative, banking and technical</p><ArrowRight size={16} /></Link></div></section>
-      <section className="faq section"><div><span className="eyebrow">How it works</span><h2>Clear answers, no guessing</h2></div><div className="faq-grid"><article><span>1</span><h3>Enter your details</h3><p>Your profile stays in your browser and is not stored without consent.</p></article><article><span>2</span><h3>Compare official criteria</h3><p>Rules are checked deterministically against notification-specific conditions.</p></article><article><span>3</span><h3>Verify before applying</h3><p>Always confirm the official notification and application requirements.</p></article></div></section>
+      <section className="section"><div className="section-heading"><div><span className="eyebrow">{t('page.latestEyebrow')}</span><h2>{t('page.latestTitle')}</h2></div><Link className="text-link" to="/latest">{t('common.viewDetails')} <ArrowRight size={15} /></Link></div><div className="job-grid">{jobs.slice(0, 4).map((job) => <JobCard key={job.id} job={job} />)}</div></section>
+      <section className="browse-section section"><div><span className="eyebrow">{t('page.browseEyebrow')}</span><h2>{t('page.browseTitle')}</h2></div><div className="browse-grid"><Link to="/states" className="browse-card"><Landmark size={22} /><h3>By state</h3><p>Explore 28 states and 8 Union Territories</p><ArrowRight size={16} /></Link><Link to="/eligibility" className="browse-card"><BriefcaseBusiness size={22} /><h3>By qualification</h3><p>10th to doctorate pathways</p><ArrowRight size={16} /></Link><Link to="/latest" className="browse-card"><Building2 size={22} /><h3>By department</h3><p>Administrative, banking and technical</p><ArrowRight size={16} /></Link></div></section>
+      <section className="faq section"><div><span className="eyebrow">{t('page.faqEyebrow')}</span><h2>{t('page.faqTitle')}</h2></div><div className="faq-grid"><article><span>1</span><h3>Enter your details</h3><p>Your profile stays in your browser and is not stored without consent.</p></article><article><span>2</span><h3>Compare official criteria</h3><p>Rules are checked deterministically against notification-specific conditions.</p></article><article><span>3</span><h3>Verify before applying</h3><p>Always confirm the official notification and application requirements.</p></article></div></section>
     </main>
   )
 }
@@ -291,20 +313,79 @@ function Footer() {
 }
 
 function AppShell() {
+  const { t, i18n } = useTranslation()
+  const location = useLocation()
+  const locale = i18n.resolvedLanguage || 'en'
+
   useEffect(() => {
     document.documentElement.dataset.theme = localStorage.getItem('theme') || 'light'
   }, [])
+
+  useEffect(() => {
+    const pageSeo: Record<string, { title: string; description: string }> = {
+      '/': { title: 'BharatYogya – Government Job Eligibility Checker India', description: 'Discover Indian government jobs matching your age, education, qualifications and recruitment eligibility. Explore Central and State Government opportunities with BharatYogya.' },
+      '/eligibility': { title: 'Government Job Eligibility Checker | BharatYogya', description: 'Check eligibility for Indian Central Government, State Government and public-sector jobs using age, education, domicile and reservation details.' },
+      '/central': { title: 'Central Government Job Eligibility | BharatYogya', description: 'Explore Central Government recruitments and check matching eligibility criteria.' },
+      '/states': { title: 'State Government Jobs and Eligibility | BharatYogya', description: 'Browse government recruitment opportunities across all Indian States and Union Territories.' },
+      '/psu': { title: 'PSU and Banking Job Eligibility | BharatYogya', description: 'Explore public-sector undertaking and banking recruitment eligibility criteria.' },
+      '/latest': { title: 'Latest Government Recruitment Notifications | BharatYogya', description: 'Review open, upcoming and recent government recruitment notifications with official sources.' },
+      '/exams': { title: 'Government Examination Directory | BharatYogya', description: 'Explore government examinations including SSC, UPSC, railway, banking and state recruitment exams.' },
+      '/compare': { title: 'Compare Government Jobs | BharatYogya', description: 'Compare government job age limits, qualifications, salaries and application deadlines.' },
+      '/about': { title: 'About BharatYogya', description: 'Learn how BharatYogya provides independent government job eligibility information.' },
+    }
+    const seo = pageSeo[location.pathname] || {
+      title: 'Government Job Eligibility | BharatYogya',
+      description: 'Independent information for Indian government recruitment eligibility.',
+    }
+    document.title = seo.title
+    const setMeta = (selector: string, attr: 'name' | 'property', value: string) => {
+      let element = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${selector}"]`)
+      if (!element) {
+        element = document.createElement('meta')
+        element.setAttribute(attr, selector)
+        document.head.appendChild(element)
+      }
+      element.setAttribute('content', value)
+    }
+    setMeta('description', 'name', seo.description)
+    setMeta('og:title', 'property', seo.title)
+    setMeta('og:description', 'property', seo.description)
+    setMeta('twitter:card', 'name', 'summary_large_image')
+    setMeta('twitter:title', 'name', seo.title)
+    setMeta('twitter:description', 'name', seo.description)
+    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+    if (!canonical) {
+      canonical = document.createElement('link')
+      canonical.rel = 'canonical'
+      document.head.appendChild(canonical)
+    }
+    canonical.href = `https://naveenkumar-rm.github.io/BharatYogya${location.pathname === '/' ? '/' : location.pathname}`
+  }, [location.pathname])
+
+  useEffect(() => {
+    const handleLanguageChange = (code: string) => {
+      localStorage.setItem('bharatyogya-language', code)
+      applyLanguageDocumentSettings(code)
+    }
+    i18n.on('languageChanged', handleLanguageChange)
+    applyLanguageDocumentSettings(locale)
+    return () => i18n.off('languageChanged', handleLanguageChange)
+  }, [i18n, locale])
+
   return (
     <>
       <Header />
+      {!reviewedLanguages.has(locale) && (
+        <div className="translation-notice" role="status">{t('notice.unreviewed')}</div>
+      )}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/eligibility" element={<EligibilityPage />} />
         <Route path="/central" element={<JobDirectory jurisdiction="Central" />} />
-        <Route path="/states" element={<JobDirectory jurisdiction="State" />} />
         <Route path="/psu" element={<JobDirectory jurisdiction="Public Sector" />} />
         <Route path="/latest" element={<JobDirectory />} />
         <Route path="/states" element={<StateDirectory />} />
+        <Route path="/states/:state" element={<StateDirectory />} />
         <Route path="/exams" element={<ExamDirectory />} />
         <Route path="/compare" element={<CompareJobs />} />
         <Route path="/about" element={<InformationPage title="About Us" />} />
@@ -318,4 +399,4 @@ function AppShell() {
   )
 }
 
-export default function App() { return <HashRouter><AppShell /></HashRouter> }
+export default function App() { return <BrowserRouter basename="/BharatYogya"><AppShell /></BrowserRouter> }
