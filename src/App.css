@@ -1,9 +1,14 @@
 #root { min-height: 100vh; }
 .topbar { height: 76px; display:flex; align-items:center; gap:32px; padding:0 max(24px, calc((100vw - 1240px)/2)); background:var(--surface); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20; }
 .brand { display:flex; align-items:center; gap:10px; flex-shrink:0; }
-.brand-mark { width:42px; height:42px; display:grid; place-items:center; color:white; background:var(--navy); border-radius:10px 10px 10px 2px; box-shadow:inset 0 -3px 0 var(--saffron); }
+.brand-mark { width:42px; height:42px; display:block; flex-shrink:0; object-fit:contain; }
 .brand strong { display:block; font-size:20px; color:var(--navy); letter-spacing:-.4px; }
 .brand small { display:block; margin-top:-2px; color:var(--muted); font-size:10px; }
+.brand .brand-wordmark span { font-size:inherit; }
+.brand .brand-wordmark .brand-bharat { color:#a94f00; }
+.brand .brand-wordmark .brand-yogya { color:#147725; }
+:root[data-theme="dark"] .brand .brand-bharat, .footer-brand .brand-wordmark .brand-bharat { color:#ff9933; }
+:root[data-theme="dark"] .brand .brand-yogya, .footer-brand .brand-wordmark .brand-yogya { color:#69c978; }
 .nav-links { display:flex; align-items:center; gap:22px; margin-left:auto; }
 .nav-links a { color:var(--muted); font-size:14px; font-weight:650; white-space:nowrap; }
 .nav-links a:hover { color:var(--teal); }
@@ -174,4 +179,14 @@ footer { background:#0d2135; color:#dfe9f1; margin-top:20px; }
   .detail-grid { grid-template-columns:1fr; }
   .detail-actions { flex-direction:column; }
   .footer-main { grid-template-columns:1fr; }
+}
+
+@media (max-width:420px) {
+  .topbar { gap:8px; padding-inline:10px; justify-content:space-between; }
+  .topbar .brand { gap:5px; }
+  .topbar .brand-mark { width:30px; height:30px; }
+  .topbar .brand strong { font-size:14px; }
+  .header-actions { gap:4px; }
+  .language-select input { width:68px; }
+  .header-actions .icon-button { width:34px; }
 }
