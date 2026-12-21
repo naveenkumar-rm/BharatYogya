@@ -1,5 +1,5 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { dirname } from 'node:path'
 
 const dist = new URL('../dist/', import.meta.url)
 const template = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8')
@@ -34,9 +34,16 @@ for (const [path, title, description] of pages) {
   let html = template
   html = html.replace(/<title>.*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
   html = html.replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${escapeHtml(description)}">`)
-  html = html.replace('</head>', `<link rel="canonical" href="${canonical}"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${canonical}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"></head>`)
+  html = html.replace(/<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${escapeHtml(title)}">`)
+  html = html.replace(/<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${escapeHtml(description)}">`)
+  html = html.replace(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${canonical}">`)
+  html = html.replace(/<meta name="twitter:title"[^>]*>/, `<meta name="twitter:title" content="${escapeHtml(title)}">`)
+  html = html.replace(/<meta name="twitter:description"[^>]*>/, `<meta name="twitter:description" content="${escapeHtml(description)}">`)
+  html = html.replace('</head>', `<link rel="canonical" href="${canonical}"><meta property="og:type" content="website"></head>`)
   const crawlContent = `<main><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p><nav><a href="/BharatYogya/">Home</a> <a href="/BharatYogya/eligibility/">Eligibility checker</a> <a href="/BharatYogya/central/">Central jobs</a> <a href="/BharatYogya/states/">State jobs</a> <a href="/BharatYogya/psu/">PSU and banking</a> <a href="/BharatYogya/latest/">Latest notifications</a> <a href="/BharatYogya/exams/">Exams</a></nav></main>`
-  html = html.replace('<div id="root"></div>', `${crawlContent}<div id="root"></div>`)
+  // The static fallback belongs inside the React mount. createRoot replaces it
+  // when the interactive UI renders, so it cannot remain above the real header.
+  html = html.replace('<div id="root"></div>', `<div id="root">${crawlContent}</div>`)
   const output = path ? new URL(`../dist/${path}/index.html`, import.meta.url) : new URL('../dist/index.html', import.meta.url)
   await mkdir(dirname(output.pathname), { recursive: true })
   await writeFile(output, html)
