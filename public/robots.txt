@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://naveenkumar-rm.github.io/BharatYogya/sitemap.xml
