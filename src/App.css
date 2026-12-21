@@ -145,7 +145,7 @@ footer { background:#0d2135; color:#dfe9f1; margin-top:20px; }
   .stats-strip div:nth-child(-n+2) { border-bottom:1px solid var(--line); }
   .job-grid, .browse-grid, .faq-grid { grid-template-columns:1fr; }
   .checker-layout { grid-template-columns:1fr; }
-  .stepper { grid-template-columns:repeat(4,1fr); }
+  .stepper { grid-template-columns:repeat(3,1fr); }
   .stepper button { min-height:64px; justify-content:center; border-right:1px solid var(--line); border-bottom:0; text-align:center; font-size:11px; }
   .stepper button span { display:none; }
   .checker-form fieldset { grid-template-columns:1fr; }
@@ -189,4 +189,50 @@ footer { background:#0d2135; color:#dfe9f1; margin-top:20px; }
   .header-actions { gap:4px; }
   .language-select input { width:68px; }
   .header-actions .icon-button { width:34px; }
+}
+
+/* Simpler navigation, accessible locale control and three-step form. */
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.more-nav { position:relative; color:var(--muted); font-size:14px; font-weight:650; }
+.more-nav summary { cursor:pointer; white-space:nowrap; }
+.more-nav > div { position:absolute; inset-inline-end:0; top:calc(100% + 12px); min-width:190px; display:grid; gap:10px; border:1px solid var(--line); background:var(--surface); padding:14px; border-radius:8px; box-shadow:0 8px 24px #0002; }
+.more-nav > div a { white-space:normal; }
+.language-select select { width:152px; max-width:152px; }
+.stepper button:disabled { cursor:default; opacity:.65; }
+.step-label, .form-note { color:var(--muted); font-size:14px; margin:0 0 16px; }
+.section-heading p { color:var(--muted); }
+.checker-form, .checker-form fieldset, .job-card { min-width:0; }
+.result-summary span { text-align:center; padding:0 8px; }
+:root:not([lang="en"]) .hero h1 { letter-spacing:normal; line-height:1.15; overflow-wrap:anywhere; }
+:root[dir="rtl"] .nav-links { margin-left:0; margin-inline-start:auto; }
+:root[dir="rtl"] .stepper button { text-align:start; }
+:root[dir="rtl"] .faq-grid article { padding:24px 70px 24px 24px; }
+:root[dir="rtl"] .faq-grid article > span { left:auto; right:24px; }
+@media (max-width:1100px) {
+  .topbar { gap:16px; }
+  .nav-links { gap:12px; }
+  .language-select select { width:120px; max-width:120px; }
+}
+@media (max-width:950px) {
+  .topbar { height:68px; padding-inline:16px; }
+  .nav-links { display:none; position:absolute; left:0; right:0; top:68px; background:var(--surface); border-bottom:1px solid var(--line); padding:12px 16px; flex-direction:column; align-items:stretch; }
+  .nav-links.open { display:flex; }
+  .nav-links a { min-height:44px; display:flex; align-items:center; }
+  .menu-button { display:grid; }
+  .header-actions { margin-inline-start:auto; }
+  .more-nav summary { min-height:44px; display:flex; align-items:center; }
+  .more-nav > div { position:static; box-shadow:none; padding:4px 12px; }
+}
+@media (max-width:520px) {
+  .language-select select { width:82px; max-width:82px; padding:0 4px; }
+  .header-actions { gap:4px; }
+  .checker-form { padding:16px; }
+  .form-actions { flex-wrap:wrap; }
+  .form-actions .button { flex:1; }
+  .hero h1 { overflow-wrap:anywhere; }
+}
+@media (max-width:360px) {
+  .language-select select { width:68px; max-width:68px; }
+  .topbar { padding-inline:8px; gap:4px; }
+  .topbar .brand-mark { width:26px; height:26px; }
 }

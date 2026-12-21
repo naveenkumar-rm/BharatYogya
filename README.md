@@ -19,7 +19,7 @@ npm run build
 
 ## GitHub Pages
 
-The Vite base path is `/BharatYogya/` and the application uses `HashRouter` for route refresh compatibility. The deployment workflow is `.github/workflows/deploy.yml`.
+The Vite base path is `/BharatYogya/` and the application uses `BrowserRouter` with generated static entry pages for public routes. The deployment workflow is `.github/workflows/deploy.yml`.
 
 ## Supabase
 
@@ -39,4 +39,9 @@ Seeded recruitments demonstrate the platform and clearly mark criteria that are 
 
 For Bing Webmaster Tools, add the same URL-prefix property, verify ownership, and submit the same sitemap.
 
-No Google or Bing verification token is included because repository ownership has not supplied one.
+Keep any existing Google/Bing ownership verification files intact when deploying.
+
+
+## Release testing
+
+Use the [release testing checklist](TEST_CHECKLIST.md) before each deployment. The 30 language choices include partial translations and explicitly labelled English fallbacks; they are not all fully translated.

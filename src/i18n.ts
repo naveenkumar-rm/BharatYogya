@@ -1,5 +1,6 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import { enUI, hiUI, taUI, coreDrafts } from './uiTranslations'
 
 const en = {
   nav: { home: 'Home', eligibility: 'Check Eligibility', central: 'Central Jobs', state: 'State Jobs', psu: 'PSU & Banking', latest: 'Latest Notifications', exams: 'Exam Directory', compare: 'Compare Jobs', about: 'About Us' },
@@ -57,9 +58,23 @@ export const languageOptions = [
 
 export const reviewedLanguages = new Set(['en', 'hi', 'ta'])
 
-const remainingCodes = languageOptions.map(([code]) => code).filter((code) => !['en', 'hi', 'ta'].includes(code))
-const resources: Record<string, { translation: typeof en }> = { en: { translation: en }, hi: { translation: hi }, ta: { translation: ta as typeof en } }
-for (const code of remainingCodes) resources[code] = { translation: en }
+export const translatedLanguages = new Set(['en', 'hi', 'ta', ...Object.keys(coreDrafts)])
+const resources: Record<string, { translation: object }> = {
+  en: { translation: { ...en, ui: enUI } },
+  hi: { translation: { ...hi, ui: hiUI } },
+  ta: { translation: { ...ta, ui: taUI } },
+}
+for (const [code] of languageOptions) {
+  if (resources[code]) continue
+  const draft = coreDrafts[code]
+  if (!draft) { resources[code] = { translation: {} }; continue }
+  const [home, eligibility, browse, dob, qualification, state, next, back, results, quick, education, language] = draft
+  resources[code] = { translation: {
+    nav: { home, eligibility, latest: browse },
+    hero: { cta: eligibility },
+    ui: { browse, explore: browse, dob, qualification, state, continue: next, back, results, quick, education, language },
+  } }
+}
 
 const browserLanguage = typeof navigator !== 'undefined'
   ? navigator.language?.toLowerCase?.().split('-')[0] || 'en'
@@ -74,6 +89,7 @@ const initialLanguage = savedLanguage && supportedCodes.has(savedLanguage as typ
 
 i18n.use(initReactI18next).init({
   resources,
+  supportedLngs: [...supportedCodes],
   lng: initialLanguage,
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
@@ -87,6 +103,13 @@ export function applyLanguageDocumentSettings(code: string) {
   if (typeof document === 'undefined') return
   document.documentElement.lang = code
   document.documentElement.dir = isRtlLanguage(code) ? 'rtl' : 'ltr'
+}
+
+export async function selectLanguage(code: string) {
+  if (!supportedCodes.has(code as typeof languageOptions[number][0])) return
+  await i18n.changeLanguage(code)
+  try { localStorage.setItem('bharatyogya-language', code) } catch { /* storage may be unavailable */ }
+  applyLanguageDocumentSettings(code)
 }
 
 applyLanguageDocumentSettings(initialLanguage)
