@@ -60,3 +60,12 @@ Record date, browser, device, commit and result for each check. Leave unchecked 
 - [ ] Page titles, meta descriptions, canonical URL, robots.txt and sitemap.xml are correct.
 - [ ] Google Search Console verification file still loads unchanged; submit sitemap in Search Console.
 - [ ] Confirm no credentials are included in built JavaScript.
+
+## 8. Expanded catalogue
+- [ ] All 36 jurisdictions show at least ten recruitment discovery categories.
+- [ ] Search SSC, UPSC, RRB, IBPS, TNPSC and public-sector organisations.
+- [ ] Combine location, sector, education and status filters; clear filters; show more.
+- [ ] Search exact job routes and refresh detail pages directly.
+- [ ] No catalogue record claims a verified opening, salary, age limit, deadline or eligible match.
+- [ ] Follow official source links; independently review new notifications before marking a posting verified.
+- [ ] Confirm education tags are discovery hints and unknown education entries remain visible.

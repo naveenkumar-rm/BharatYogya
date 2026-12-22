@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 
 const dist = new URL('../dist/', import.meta.url)
@@ -25,6 +25,14 @@ for (const state of states) {
   pages.push([`states/${slug}`, `${state} Government Jobs Eligibility | BharatYogya`, `Explore ${state} government jobs and recruitment eligibility information.`])
 }
 
+// Build static entry pages for direct-link refresh. Test fixtures may omit the data module.
+const dataUrl = new URL('../src/data.ts', import.meta.url)
+let hasData = true
+try { await access(dataUrl) } catch (error) { if (error.code !== 'ENOENT') throw error; hasData = false }
+if (hasData) {
+  const { jobs } = await import(dataUrl.href)
+  for (const job of jobs) pages.push([`jobs/${job.id}`, `${job.title} | BharatYogya`, job.description])
+}
 function escapeHtml(value) {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
@@ -49,7 +57,7 @@ for (const [path, title, description] of pages) {
   await writeFile(output, html)
 }
 
-const sitemapUrls = pages.map(([path]) =>
+const sitemapUrls = pages.filter(([path]) => !path.startsWith('jobs/')).map(([path]) =>
   `  <url><loc>https://naveenkumar-rm.github.io/BharatYogya/${path ? `${path}/` : ''}</loc></url>`,
 ).join('\n')
 await writeFile(new URL('../dist/sitemap.xml', import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`)

@@ -42,7 +42,9 @@ export interface JobPosting {
   domicileStates: string[]
   closingDate: string
   salary: string
-  status: 'Open' | 'Upcoming' | 'Closed'
+  status: 'Open' | 'Upcoming' | 'Closed' | 'Not announced'
+  catalogue?: boolean
+  typicalEducation?: string[]
   officialUrl: string
   notificationUrl: string
   notificationVersion: string

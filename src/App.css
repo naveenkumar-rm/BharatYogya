@@ -236,3 +236,12 @@ footer { background:#0d2135; color:#dfe9f1; margin-top:20px; }
   .topbar { padding-inline:8px; gap:4px; }
   .topbar .brand-mark { width:26px; height:26px; }
 }
+
+.catalogue-sources { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:20px; color:var(--navy); }
+.catalogue-sources > div { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.catalogue-filters { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.catalogue-count { color:var(--muted); margin:0 0 14px; }
+.catalogue-more { display:flex; justify-content:center; margin:24px 0; }
+.results > label { max-width:380px; color:var(--navy); display:grid; gap:6px; }
+@media(max-width:768px) { .catalogue-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:520px) { .catalogue-filters { grid-template-columns:1fr; } .catalogue-sources .button { flex:1; } }

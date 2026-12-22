@@ -27,7 +27,7 @@ Copy `.env.example` to `.env` and set only public `VITE_SUPABASE_URL` and `VITE_
 
 ## Verification and limitations
 
-Seeded recruitments demonstrate the platform and clearly mark criteria that are not fully verified. Production data must be checked against official notifications. Supabase counters and administration require secure schema policies and credentials. Automated ingestion is intentionally review-only until allowlisted official sources are implemented.
+The directory lists recruitment pathways and discovery categories, not a live vacancy database. An entry is not treated as an open job or eligible match without a reviewed official notification. Production data must be checked against official notifications. Supabase counters and administration require secure schema policies and credentials. Automated ingestion is intentionally review-only until allowlisted official sources are implemented.
 
 ## Search Console
 
@@ -45,3 +45,11 @@ Keep any existing Google/Bing ownership verification files intact when deploying
 ## Release testing
 
 Use the [release testing checklist](TEST_CHECKLIST.md) before each deployment. The 30 language choices include partial translations and explicitly labelled English fallbacks; they are not all fully translated.
+
+## Recruitment catalogue (December 2026)
+
+- All 28 states and 8 Union Territories, each with ten search categories plus PSC links where listed by UPSC.
+- National recurring examinations and public-sector career routes; additional Tamil Nadu PSC and recruitment-board entries.
+- Education tags are discovery hints only, not eligibility criteria. No invented age limits, dates or salary are displayed.
+- Search directly on [Employment News](https://employmentnews.gov.in/), [NCS](https://ncs.gov.in/), [IGOD](https://igod.gov.in/sg/states), [UPSC state PSC directory](https://cms.upsc.gov.in/state-public-service-commissions/), [SSC calendar](https://ssc.gov.in/for-candidates/examination-calendar), [UPSC exams](https://www.upsc.gov.in/exam-notification/), [TNPSC planner](https://tnpsc.gov.in/DynamicPortals/AnnualPlanner/AnnualPlanner.aspx), and [IBPS](https://www.ibps.in/faq/).
+- For actual open-vacancy ingestion, each notification needs a source URL, review date, closing date and post-specific eligibility criteria. Add verified records only after review; no automatic claim of exhaustive coverage.

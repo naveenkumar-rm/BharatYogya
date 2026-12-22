@@ -32,6 +32,7 @@ export function calculateAge(dateOfBirth: string, cutoffDate: string) {
 }
 
 export function evaluateEligibility(candidate: CandidateProfile, job: JobPosting): EligibilityResult {
+  if (!job.verified) return { status: 'unverified', satisfied: [], unsatisfied: [], additional: ['Review the current official notification for age, education, category, experience and other criteria.'], relaxation: 0, explanation: 'No reviewed notification is available; eligibility cannot be determined.' }
   const satisfied: string[] = []
   const unsatisfied: string[] = []
   const additional: string[] = []

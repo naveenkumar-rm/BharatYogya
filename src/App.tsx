@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { BrowserRouter, Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, BarChart3, BriefcaseBusiness, Building2, CheckCircle2, Clock3, ExternalLink, Landmark, Menu, Moon, Search, Sun, X } from 'lucide-react'
-import { jobs, states } from './data'
+import { jobs, states, sourceDirectories } from './data'
 import { evaluateEligibility } from './eligibility'
 import { applyLanguageDocumentSettings, languageOptions, selectLanguage, translatedLanguages } from './i18n'
 import { supabase } from './supabase'
@@ -74,9 +74,9 @@ function JobCard({ job, profile }: { job: JobPosting; profile?: CandidateProfile
   return (
     <article className="job-card">
       <div className="job-card-head"><span className="job-icon"><Building2 size={20} /></span><div><h3>{job.title}</h3><p>{job.organisation}</p></div>{result && <span className={statusClass(result.status)}>{t(`status.${result.status}`)}</span>}</div>
-      <div className="job-meta"><span><Landmark size={14} /> {job.jurisdiction}</span><span><Clock3 size={14} /> {job.verified ? `${t('ui.deadline')} ${job.closingDate}` : t('ui.unreviewedDeadline')}</span></div>
+      <div className="job-meta"><span><Landmark size={14} /> {job.jurisdiction}</span><span><Clock3 size={14} /> {job.verified ? `${t('ui.deadline')} ${job.closingDate}` : 'Recruitment pathway · opening not confirmed'}</span></div>
       <p className="job-description">{job.description}</p>
-      <div className="job-card-footer"><span>{job.salary}</span><div><a href={job.notificationUrl} target="_blank" rel="noreferrer" className="text-link">{t('ui.officialSource')} <ExternalLink size={13} /></a><Link to={`/jobs/${job.id}`} className="button small">{t('common.viewDetails')}</Link></div></div>
+      <div className="job-card-footer"><span>{job.verified ? job.salary : job.typicalEducation?.length ? 'Typical education: ' + job.typicalEducation.join(' / ') : 'See official criteria'}</span><div><a href={job.notificationUrl} target="_blank" rel="noreferrer" className="text-link">{t('ui.officialSource')} <ExternalLink size={13} /></a><Link to={`/jobs/${job.id}/`} className="button small">{t('common.viewDetails')}</Link></div></div>
     </article>
   )
 }
@@ -116,8 +116,8 @@ function Home() {
         <div className="hero-copy"><span className="eyebrow">{t('hero.eyebrow')}</span><h1>{t('hero.title')} <em>{t('hero.accent')}</em></h1><p>{t('hero.subtitle')}</p><div className="hero-actions"><Link className="button hero-button" to="/eligibility">{t('hero.cta')} <ArrowRight size={18} /></Link><Link className="button secondary" to="/latest">{t('ui.explore')}</Link></div></div>
         <div className="hero-panel"><div className="panel-heading"><span>{t('ui.quick')}</span><BarChart3 size={20} /></div><QuickEligibility /></div>
       </section>
-      <section className="stats-strip" aria-label="Platform coverage"><div><strong>36</strong><span>{t('ui.coverage')}</span></div><div><strong>6+</strong><span>{t('ui.sectors')}</span></div><div><strong>30</strong><span>{t('ui.options')}</span></div><div><strong>100%</strong><span>{t('ui.free')}</span></div></section>
-      <section className="section"><div className="section-heading"><div><span className="eyebrow">{t('page.latestEyebrow')}</span><h2>{t('ui.latest')}</h2><p>{t('ui.notVerified')}</p></div><Link className="text-link" to="/latest">{t('common.viewDetails')} <ArrowRight size={15} /></Link></div><div className="job-grid">{jobs.slice(0, 4).map((job) => <JobCard key={job.id} job={job} />)}</div></section>
+      <section className="stats-strip" aria-label="Platform coverage"><div><strong>36</strong><span>{t('ui.coverage')}</span></div><div><strong>{jobs.length}</strong><span>Recruitment pathways</span></div><div><strong>30</strong><span>{t('ui.options')}</span></div><div><strong>100%</strong><span>{t('ui.free')}</span></div></section>
+      <section className="section"><div className="section-heading"><div><span className="eyebrow">{t('page.latestEyebrow')}</span><h2>Recruitment pathways</h2><p>Explore recurring exams and official recruitment sources. Current openings must be confirmed.</p></div><Link className="text-link" to="/latest">{t('common.viewDetails')} <ArrowRight size={15} /></Link></div><div className="job-grid">{jobs.slice(0, 4).map((job) => <JobCard key={job.id} job={job} />)}</div></section>
       <section className="browse-section section"><div><span className="eyebrow">{t('page.browseEyebrow')}</span><h2>{t('page.browseTitle')}</h2></div><div className="browse-grid"><Link to="/states" className="browse-card"><Landmark size={22} /><h3>{t('ui.browseState')}</h3><p>Explore 28 states and 8 Union Territories</p><ArrowRight size={16} /></Link><Link to="/eligibility" className="browse-card"><BriefcaseBusiness size={22} /><h3>{t('ui.browseQualification')}</h3><p>10th to doctorate pathways</p><ArrowRight size={16} /></Link><Link to="/latest" className="browse-card"><Building2 size={22} /><h3>{t('ui.browseDepartment')}</h3><p>Administrative, banking and technical</p><ArrowRight size={16} /></Link></div></section>
       <section className="faq section"><div><span className="eyebrow">{t('page.faqEyebrow')}</span><h2>{t('page.faqTitle')}</h2></div><div className="faq-grid"><article><span>1</span><h3>{t('ui.profile')}</h3><p>Your profile stays in your browser and is not stored without consent.</p></article><article><span>2</span><h3>{t('ui.criteria')}</h3><p>Rules are checked deterministically against notification-specific conditions.</p></article><article><span>3</span><h3>{t('ui.beforeApply')}</h3><p>Always confirm the official notification and application requirements.</p></article></div></section>
     </main>
@@ -132,7 +132,9 @@ function EligibilityPage() {
   const [profile, setProfile] = useState<CandidateProfile>(() => ({ ...defaults, dateOfBirth: initial?.dob || '', qualification: initial?.qualification || 'UG', homeState: initial?.homeState || '' }))
   const [qualificationChosen, setQualificationChosen] = useState(Boolean(initial?.qualification))
   const [submitted, setSubmitted] = useState(false)
-  const results = useMemo(() => submitted ? jobs.map((job) => ({ job, result: evaluateEligibility(profile, job) })) : [], [submitted, profile])
+  const [resultLimit, setResultLimit] = useState(12)
+  const [resultScope, setResultScope] = useState('relevant')
+  const results = useMemo(() => submitted ? jobs.filter(job => resultScope === 'all' || job.state === 'All India' || job.state === profile.homeState || job.state === profile.domicileState).map((job) => ({ job, result: evaluateEligibility(profile, job) })).sort((a,b) => Number(b.job.typicalEducation?.includes(profile.qualification) || false) - Number(a.job.typicalEducation?.includes(profile.qualification) || false)) : [], [submitted, profile, resultScope])
   const update = <K extends keyof CandidateProfile>(key: K, value: CandidateProfile[K]) => setProfile((current) => ({ ...current, [key]: value }))
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -178,10 +180,11 @@ function EligibilityPage() {
         </div>
       ) : (
         <section className="results">
-          <p className="not-announced">{t('ui.resultsNote')}</p>
+          <p className="not-announced">{t('ui.resultsNote')} These catalogue entries are discovery leads, not confirmed matches. Education hints help prioritise results; specialised qualifications and all eligibility criteria require the official notice.</p><label>Show jobs <select value={resultScope} onChange={event => {setResultScope(event.target.value); setResultLimit(12)}}><option value="relevant">All India and my state</option><option value="all">Every state and All India</option></select></label>
           <div className="result-summary"><div><strong>{results.length}</strong><span>{t('ui.matching')}</span></div><div><strong>{results.filter(({ result }) => result.status === 'eligible').length}</strong><span>{t('ui.eligible')}</span></div><div><strong>{results.filter(({ result }) => result.status === 'conditional').length}</strong><span>{t('ui.conditional')}</span></div><div><strong>{results.filter(({ result }) => result.status === 'unverified').length}</strong><span>{t('ui.verify')}</span></div></div>
-          <div className="job-grid">{results.map(({ job, result }) => <div className="result-card" key={job.id}><JobCard job={job} profile={profile} /><div className="explanation"><strong>{result.explanation}</strong>{result.satisfied.length > 0 && <p><CheckCircle2 size={14} /> {result.satisfied.join('. ')}</p>}<p className={result.unsatisfied.length ? 'unsatisfied' : ''}>{result.unsatisfied.join('. ')}</p>{result.additional.length > 0 && <p>Additional verification: {result.additional.join('. ')}</p>}</div></div>)}</div>
-          <button className="button secondary" type="button" onClick={() => { setStep(1); setSubmitted(false) }}>{t('ui.edit')}</button>
+          <div className="job-grid">{results.slice(0, resultLimit).map(({ job, result }) => <div className="result-card" key={job.id}><JobCard job={job} profile={profile} /><div className="explanation"><strong>{result.explanation}</strong>{result.satisfied.length > 0 && <p><CheckCircle2 size={14} /> {result.satisfied.join('. ')}</p>}<p className={result.unsatisfied.length ? 'unsatisfied' : ''}>{result.unsatisfied.join('. ')}</p>{result.additional.length > 0 && <p>Additional verification: {result.additional.join('. ')}</p>}</div></div>)}</div>
+          {results.length > resultLimit && <button className="button secondary" type="button" onClick={() => setResultLimit(n => n + 12)}>Show 12 more ({results.length - resultLimit} remaining)</button>}
+          <button className="button secondary" type="button" onClick={() => { setStep(1); setSubmitted(false); setResultLimit(12) }}>{t('ui.edit')}</button>
         </section>
       )}
     </main>
@@ -193,13 +196,27 @@ function JobDirectory({ jurisdiction, state }: { jurisdiction?: string; state?: 
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All')
   const [status, setStatus] = useState('All')
-  const filtered = jobs.filter((job) => (!jurisdiction || job.jurisdiction === jurisdiction) && (!state || job.state === state) && (category === 'All' || job.category === category) && (status === 'All' || (job.verified && job.status === status)) && (`${job.title} ${job.organisation} ${job.state}`.toLowerCase().includes(query.toLowerCase())))
+  const [region, setRegion] = useState('All')
+  const [education, setEducation] = useState('All')
+  const [limit, setLimit] = useState(12)
+  const filtered = jobs.filter(job => (!jurisdiction || job.jurisdiction === jurisdiction) && (!state || job.state === state) && (region === 'All' || job.state === region) && (category === 'All' || job.category === category) && (status === 'All' || (status === 'Catalogue' ? job.catalogue : job.verified && job.status === status)) && (education === 'All' || !job.typicalEducation?.length || job.typicalEducation.includes(education)) && (`${job.title} ${job.organisation} ${job.state} ${job.category}`.toLowerCase().includes(query.trim().toLowerCase())))
+  const update = (set: (value: string) => void, value: string) => { set(value); setLimit(12) }
   return (
     <main className="inner-page">
-      <div className="page-heading"><span className="eyebrow">Recruitment directory</span><h1>{state || (jurisdiction ? `${jurisdiction} jobs` : t('ui.latest'))}</h1></div>
-      <div className="filters"><label className="search-box"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('ui.search')} aria-label={t('ui.search')} /></label><select aria-label={t('ui.category')} value={category} onChange={(event) => setCategory(event.target.value)}><option>All</option>{[...new Set(jobs.map((job) => job.category))].map((item) => <option key={item}>{item}</option>)}</select><select aria-label="Verified recruitment status" value={status} onChange={(event) => setStatus(event.target.value)}><option>All</option><option>Open</option><option>Upcoming</option><option>Closed</option></select></div>
-      <p className="not-announced">{t('ui.notVerified')}</p><div className="job-grid">{filtered.map((job) => <JobCard key={job.id} job={job} />)}</div>
-      {filtered.length === 0 && <div className="empty-state">{t('ui.noJobs')}</div>}
+      <div className="page-heading"><h1>{state || (jurisdiction ? `${jurisdiction} jobs` : t('ui.browse'))}</h1><p>Explore recruitment pathways by state, sector and education. Openings and exact requirements must be checked with the official authority.</p></div>
+      <div className="catalogue-sources"><strong>Official vacancy sources</strong><div>{sourceDirectories.map(source => <a className="button secondary small" key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.title} <ExternalLink size={13}/></a>)}</div></div>
+      <div className="filters catalogue-filters">
+        <label className="search-box"><Search size={17}/><input value={query} onChange={event => update(setQuery,event.target.value)} placeholder={t('ui.search')} aria-label={t('ui.search')}/></label>
+        {!state && <select aria-label="Location" value={region} onChange={event => update(setRegion,event.target.value)}><option value="All">Every location</option><option>All India</option>{states.map(item => <option key={item}>{item}</option>)}</select>}
+        <select aria-label="Sector" value={category} onChange={event => update(setCategory,event.target.value)}><option value="All">All sectors</option>{[...new Set(jobs.map(job => job.category))].sort().map(item => <option key={item}>{item}</option>)}</select>
+        <select aria-label="Typical education" value={education} onChange={event => update(setEducation,event.target.value)}><option value="All">All education levels</option>{qualificationOptions.map(([value,label]) => <option key={value} value={value}>{label === 'ITI' ? label : t('ui.' + label)}</option>)}</select>
+        <select aria-label="Recruitment status" value={status} onChange={event => update(setStatus,event.target.value)}><option value="All">All entries</option><option value="Catalogue">Recruitment pathways</option><option value="Open">Verified open</option><option value="Upcoming">Verified upcoming</option><option value="Closed">Verified closed</option></select>
+        <button className="button secondary small" type="button" onClick={() => {setQuery('');setCategory('All');setStatus('All');setRegion('All');setEducation('All');setLimit(12)}}>Clear filters</button>
+      </div>
+      <p className="catalogue-count" role="status">{filtered.length} entries · showing {Math.min(limit, filtered.length)}</p>
+      <div className="job-grid">{filtered.slice(0,limit).map(job => <JobCard key={job.id} job={job}/>)}</div>
+      {filtered.length === 0 && <div className="empty-state">{t('ui.noJobs')} Consult official sources for notices not listed here.</div>}
+      {filtered.length > limit && <div className="catalogue-more"><button className="button" onClick={() => setLimit(n => n + 12)}>Show 12 more</button></div>}
     </main>
   )
 }
@@ -208,6 +225,7 @@ function JobDetails() {
   const { id } = useParams()
   const job = jobs.find((item) => item.id === id)
   if (!job) return <main className="inner-page"><h1>Job not found</h1></main>
+  if (job.catalogue || !job.verified) return <main className="inner-page"><div className="detail-card"><span className="eyebrow">Recruitment pathway · {job.state}</span><h1>{job.title}</h1><p>{job.organisation} · {job.category}</p><p>{job.description}</p><div className="detail-grid"><div><span>Typical education (guidance only)</span><strong>{job.typicalEducation?.join(' / ') || 'See notification'}</strong></div><div><span>Age, salary and deadline</span><strong>Not verified</strong></div><div><span>Current opening</span><strong>Not confirmed</strong></div></div><p className="not-announced">This entry is not an active job advertisement. Check the official portal for the exact post, qualification, category rules, salary and application dates before applying.</p><div className="detail-actions"><a className="button" href={job.officialUrl} target="_blank" rel="noreferrer">Visit official source <ExternalLink size={16}/></a><Link className="button secondary" to="/latest">Browse jobs</Link></div></div></main>
   return (
     <main className="inner-page"><div className="detail-card"><span className="eyebrow">{job.jurisdiction} recruitment</span><h1>{job.title}</h1><p>{job.organisation} · {job.department}</p><div className="detail-grid"><div><span>Age criteria</span><strong>{job.minimumAge}-{job.maximumAge} years</strong></div><div><span>Age cutoff</span><strong>{job.ageCutoff}</strong></div><div><span>Qualification</span><strong>{job.qualification.join(', ')}</strong></div><div><span>Closing date</span><strong>{job.closingDate}</strong></div><div><span>Salary</span><strong>{job.salary}</strong></div><div><span>Verification</span><strong>{job.verified ? 'Verified' : 'Official source link not fully verified'}</strong></div></div><p className="not-announced">Missing details are shown as “Not announced” or “Not verified”. This listing does not replace the official notification.</p><div className="detail-actions"><a className="button" href={job.notificationUrl} target="_blank" rel="noreferrer">Official notification <ExternalLink size={16} /></a><a className="button secondary" href={job.officialUrl} target="_blank" rel="noreferrer">Official website <ExternalLink size={16} /></a></div></div></main>
   )
@@ -237,12 +255,12 @@ function StateDirectory() {
 }
 
 function ExamDirectory() {
-  const exams = [...new Set(jobs.map((job) => job.exam))]
+  const exams = jobs.filter(job => job.jurisdiction === 'Central' || job.jurisdiction === 'Public Sector' || job.id.startsWith('tnpsc-'))
   return (
     <main className="inner-page">
       <div className="page-heading"><span className="eyebrow">Examination directory</span><h1>Recurring recruitments</h1><p>Confirm current notifications and eligibility with the recruiting authority.</p></div>
       <div className="browse-grid">
-        {exams.map((exam) => <Link to="/latest" className="browse-card" key={exam}><BriefcaseBusiness size={22} /><h3>{exam}</h3><p>Recurring examination and recruitment directory entry</p><ArrowRight size={16} /></Link>)}
+        {exams.map((exam) => <Link to={`/jobs/${exam.id}/`} className="browse-card" key={exam.id}><BriefcaseBusiness size={22} /><h3>{exam.title}</h3><p>Recurring examination and recruitment directory entry</p><ArrowRight size={16} /></Link>)}
       </div>
     </main>
   )
@@ -256,8 +274,8 @@ function CompareJobs() {
   const rows = [
     ['Organisation', a?.organisation, b?.organisation],
     ['Jurisdiction', a?.jurisdiction, b?.jurisdiction],
-    ['Age range', a ? `${a.minimumAge}-${a.maximumAge}` : '', b ? `${b.minimumAge}-${b.maximumAge}` : ''],
-    ['Qualification', a?.qualification.join(', '), b?.qualification.join(', ')],
+    ['Age range', a?.verified ? `${a.minimumAge}-${a.maximumAge}` : 'Not verified', b?.verified ? `${b.minimumAge}-${b.maximumAge}` : 'Not verified'],
+    ['Qualification', a?.verified ? a.qualification.join(', ') : 'See official notice', b?.verified ? b.qualification.join(', ') : 'See official notice'],
     ['Closing date', a?.closingDate, b?.closingDate],
     ['Salary', a?.salary, b?.salary],
   ]
