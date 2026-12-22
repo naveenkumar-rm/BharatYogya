@@ -11,6 +11,11 @@ const states = [
 const pages = [
   ['', 'BharatYogya – Government Job Eligibility Checker India', 'Discover Indian government jobs matching your age, education, qualifications and recruitment eligibility.'],
   ['eligibility', 'Government Job Eligibility Checker | BharatYogya', 'Check eligibility for Indian Central Government, State Government and public-sector jobs.'],
+  ['saved','Saved Government Jobs | BharatYogya','Review recruitment opportunities saved on this device.'],
+  ['calendar','Government Job Deadline Calendar | BharatYogya','Review official application deadlines and exam dates.'],
+  ['privacy','Privacy Policy | BharatYogya','Learn how personal details are handled locally.'],
+  ['terms','Terms of Service | BharatYogya','Independent information and official verification requirements.'],
+  ['admin','Administrator portal | BharatYogya','Restricted recruitment review interface.'],
   ['central', 'Central Government Job Eligibility | BharatYogya', 'Explore Central Government recruitment opportunities and eligibility criteria.'],
   ['states', 'State Government Jobs and Eligibility | BharatYogya', 'Browse recruitment opportunities across all 28 States and 8 Union Territories.'],
   ['psu', 'PSU and Banking Job Eligibility | BharatYogya', 'Explore PSU and banking recruitment eligibility criteria.'],
@@ -29,8 +34,10 @@ for (const state of states) {
 const dataUrl = new URL('../src/data.ts', import.meta.url)
 let hasData = true
 try { await access(dataUrl) } catch (error) { if (error.code !== 'ENOENT') throw error; hasData = false }
+const reviewedIds=new Set()
 if (hasData) {
   const { jobs } = await import(dataUrl.href)
+  for (const job of jobs) if(job.noticeVerified) reviewedIds.add('jobs/'+job.id)
   for (const job of jobs) pages.push([`jobs/${job.id}`, `${job.title} | BharatYogya`, job.description])
 }
 function escapeHtml(value) {
@@ -57,7 +64,7 @@ for (const [path, title, description] of pages) {
   await writeFile(output, html)
 }
 
-const sitemapUrls = pages.filter(([path]) => !path.startsWith('jobs/')).map(([path]) =>
+const sitemapUrls = pages.filter(([path]) => (!path.startsWith('jobs/') || reviewedIds.has(path)) && !['admin','saved'].includes(path)).map(([path]) =>
   `  <url><loc>https://naveenkumar-rm.github.io/BharatYogya/${path ? `${path}/` : ''}</loc></url>`,
 ).join('\n')
 await writeFile(new URL('../dist/sitemap.xml', import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`)

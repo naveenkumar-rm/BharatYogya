@@ -1,4 +1,5 @@
 import i18n from 'i18next'
+import {enTools,hiTools,taTools} from './toolsTranslations'
 import { initReactI18next } from 'react-i18next'
 import { enUI, hiUI, taUI, coreDrafts } from './uiTranslations'
 
@@ -60,9 +61,9 @@ export const reviewedLanguages = new Set(['en', 'hi', 'ta'])
 
 export const translatedLanguages = new Set(['en', 'hi', 'ta', ...Object.keys(coreDrafts)])
 const resources: Record<string, { translation: object }> = {
-  en: { translation: { ...en, ui: enUI } },
-  hi: { translation: { ...hi, ui: hiUI } },
-  ta: { translation: { ...ta, ui: taUI } },
+  en: { translation: { ...en, ui: enUI, tools: enTools } },
+  hi: { translation: { ...hi, ui: hiUI, tools: hiTools } },
+  ta: { translation: { ...ta, ui: taUI, tools: taTools } },
 }
 for (const [code] of languageOptions) {
   if (resources[code]) continue

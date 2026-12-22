@@ -1,4 +1,5 @@
 import type { JobPosting } from './types'
+import { reviewedNotices } from './notices.ts'
 
 export const states = [
   'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa',
@@ -1202,4 +1203,4 @@ const tamilBoards = [
 ].map(([id,title,org,url,category,education]) => pathway(id,title,org,url,'State',category,education,'Tamil Nadu'))
 
 // Retain familiar IDs for existing public links. New data is intentionally not treated as open.
-export const jobs: JobPosting[] = [...national, ...tamilNadu, ...tamilBoards, ...regional]
+export const jobs: JobPosting[] = [...reviewedNotices, ...national, ...tamilNadu, ...tamilBoards, ...regional]

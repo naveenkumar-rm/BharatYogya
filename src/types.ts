@@ -13,6 +13,10 @@ export interface CandidateProfile {
   domicileState: string
   preferredState: string
   reservationCategory: 'General' | 'SC' | 'ST' | 'OBC-NCL' | 'EWS'
+  stateReservationCategory?: 'General' | 'BC' | 'BCM' | 'MBC-DNC' | 'SC' | 'SCA' | 'ST' | 'Other' | ''
+  centralCertificateConfirmed?: boolean
+  professionalQualifications?: string
+  tamilKnowledge?: 'Yes' | 'No' | 'Unknown'
   disability: boolean
   exServiceman: boolean
   qualification: '10th' | '12th' | 'ITI' | 'Diploma' | 'UG' | 'PG' | 'Doctorate'
@@ -44,6 +48,15 @@ export interface JobPosting {
   salary: string
   status: 'Open' | 'Upcoming' | 'Closed' | 'Not announced'
   catalogue?: boolean
+  noticeVerified?: boolean
+  opensAt?: string
+  closesAt?: string
+  examDate?: string
+  vacancies?: number
+  postCode?: string
+  requiredEducationText?: string
+  screeningRules?: { minAge: number; cutoff: string; generalUpperExclusive?: number; stateReservedUpperExclusive?: number; additional: string[] }
+  documentChecklist?: string[]
   typicalEducation?: string[]
   officialUrl: string
   notificationUrl: string

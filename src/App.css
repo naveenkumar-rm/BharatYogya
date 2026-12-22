@@ -245,3 +245,19 @@ footer { background:#0d2135; color:#dfe9f1; margin-top:20px; }
 .results > label { max-width:380px; color:var(--navy); display:grid; gap:6px; }
 @media(max-width:768px) { .catalogue-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:520px) { .catalogue-filters { grid-template-columns:1fr; } .catalogue-sources .button { flex:1; } }
+
+.tool-panel {border:1px solid var(--line);background:var(--surface);padding:18px;border-radius:12px;margin-block:18px;min-width:0;color:var(--navy)}
+.tool-panel p,.notice-label{color:var(--muted);font-size:.9rem}
+.tool-panel h2{font-size:1.15rem;margin-top:0}
+.tool-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block:10px}
+.doc-checks{display:grid;gap:12px}
+.doc-checks label,.inline-check{display:flex!important;align-items:center;gap:8px}
+.doc-checks input,.inline-check input{width:18px;height:18px;flex-shrink:0}
+.marks-tool textarea{width:100%;padding:10px;border:1px solid var(--line);background:var(--surface);color:var(--navy);border-radius:6px;margin-block:8px}
+.source-list{display:grid;gap:8px}
+.source-list details{padding:10px;border:1px solid var(--line);border-radius:7px}
+.source-list summary{cursor:pointer;font-weight:600}
+.source-item{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;overflow-wrap:anywhere}
+.source-item select{max-width:220px}
+.job-card-footer div{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:520px){.job-card-footer div{justify-content:flex-start}.tool-actions .button{flex:1}}

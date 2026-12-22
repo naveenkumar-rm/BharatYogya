@@ -37,6 +37,16 @@ describe('simple user journey', () => {
     expect(screen.getByText('Needs verification')).toBeTruthy()
   })
 
+  it('saves a recruitment and opens the saved jobs page', () => {
+    render(<App />)
+    const save=screen.getAllByRole('button',{name:'Save job'})[0]
+    fireEvent.click(save)
+    expect(screen.getAllByRole('button',{name:'Saved'}).length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('link',{name:'Saved jobs'}))
+    expect(screen.getByRole('heading',{name:'Saved jobs',level:1})).toBeTruthy()
+    expect(screen.getByRole('button',{name:'Saved'})).toBeTruthy()
+  })
+
   it('opens a state-specific static route', () => {
     window.history.replaceState(null, '', '/BharatYogya/states/tamil-nadu/')
     render(<App />)

@@ -69,3 +69,18 @@ Record date, browser, device, commit and result for each check. Leave unchecked 
 - [ ] No catalogue record claims a verified opening, salary, age limit, deadline or eligible match.
 - [ ] Follow official source links; independently review new notifications before marking a posting verified.
 - [ ] Confirm education tags are discovery hints and unknown education entries remain visible.
+
+## 9. Production roadmap regression tests
+- [ ] Save and unsave a job; refresh; confirm saved data remains only on the device.
+- [ ] Mark a document, refresh and confirm the checklist remains; check the exact official document requirements.
+- [ ] Verify all 16 TNPSC post codes, published dates, vacancy counts and official source; verify two UPSC exam dates.
+- [ ] Test a deadline before/open/after at IST time. Download and import an ICS reminder; no reminder for expired/unverified listings.
+- [ ] Differentiate Central OBC-NCL and state BC/MBC; leave unclear categories blank; do not infer final eligibility.
+- [ ] Test invalid DOB, age cutoff, and incomplete or mismatched professional qualifications. Review all special concessions independently.
+- [ ] Download the eligibility report; check it does not include DOB or reservation fields as identity metadata.
+- [ ] Paste percentage text and verify suggestions; no file upload or OCR claim.
+- [ ] Check scan time and status for each source. Never promote discovered links automatically; use administrator review notes where configured.
+- [ ] Install the PWA on Android/browser; load online, go offline and refresh. Check app updates after deployment.
+- [ ] Verify new labels in English, Tamil and Hindi; check remaining partial/fallback languages are labelled honestly.
+- [ ] Configure Supabase SQL and credentials, test anonymous metrics, admin allowlist and ordinary-user denial.
+- [ ] Use actual mobile and desktop browsers to check layout, accessibility and theme.

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/prepare-static.mjs",
+    "build": "tsc -b && vite build && node scripts/prepare-static.mjs && node scripts/pwa.mjs",
     "lint": "oxlint src",
     "preview": "vite preview",
     "test": "vitest run",
